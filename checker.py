@@ -1,5 +1,6 @@
 import re
 import torch
+from retrieval import PolicyIndex
 
 from transformers import (
     AutoTokenizer,
@@ -74,11 +75,16 @@ def check_claims(reference, answer):
         raise ValueError("Answer cannot be empty.")
 
     claims = extract_claims(answer)
+    policy = PolicyIndex(extract_claims(reference))
 
     results = []
 
     for claim in claims:
-        result = verify_claim(reference, claim)
+        sentences = policy.retrieve(claim)
+        # A paraphrase may share no words with the policy.
+        context = " ".join(sentences) if sentences else reference
+        result = verify_claim(context, claim)
+        result["retrieved_sentences"] = sentences
         results.append(result)
 
     return results

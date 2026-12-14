@@ -62,5 +62,7 @@ if __name__ == "__main__":
 
         for result in results:
             print("\nClaim:", result["claim"])
+            context = " ".join(result["retrieved_sentences"])
+            print("NLI context:", context or "Full policy (no keyword overlap)")
             print("Verdict:", result["verdict"])
             print("Confidence:", f"{result['confidence']:.2%}")
